@@ -9,9 +9,8 @@
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-38604A?style=flat-square)](index.html)
 [![Standard](https://img.shields.io/badge/ISO%2020022-pain.001.001.09-2F6390?style=flat-square)](#core-engines)
 [![Architecture](https://img.shields.io/badge/corridor-5--hop%20attestation-B9975B?style=flat-square)](#corridor-architecture)
-[![Deploy](https://img.shields.io/badge/Vercel-ready-24363D?style=flat-square&logo=vercel)](#run--deploy)
 
-[Corridor Architecture](#corridor-architecture) · [Scenarios](#scenarios) · [Core Engines](#core-engines) · [Run & Deploy](#run--deploy)
+[Corridor Architecture](#corridor-architecture) · [Scenarios](#scenarios) · [Core Engines](#core-engines)
 
 </div>
 
@@ -105,31 +104,3 @@ Real-time checks against `pain.001.001.09`:
 </td>
 </tr>
 </table>
-
----
-
-## Run & Deploy
-
-### Local
-Open [`index.html`](index.html) directly in any browser—no server or install required—or serve locally:
-
-```bash
-npx serve .
-# or: python -m http.server 8000
-```
-
-### Vercel
-1. Import **`Gurucharan-V/aegis-rail`** on [vercel.com/new](https://vercel.com/new).
-2. Set Framework Preset to **Other**, leave Build Command empty, and Output Directory as `./` (configured via [`vercel.json`](vercel.json)).
-3. Deploy—pushes to `main` auto-deploy.
-
----
-
-<details>
-<summary><b>Prototype Implementation Notes</b></summary>
-
-- **Self-contained:** Single [`index.html`](index.html) (~28 KB) with inline CSS, vanilla JS, and inline SVG—no CDN calls, works completely offline.
-- **Signatures:** Uses a deterministic local FNV-style hash chain for inspectability in a browser prototype; a production deployment would use Ed25519 / WebCrypto `crypto.subtle.sign` per hop.
-- **Data:** All names, IBANs, BICs, and transaction amounts are synthetic.
-
-</details>
