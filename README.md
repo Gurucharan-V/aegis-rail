@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🛡️ AegisRail
+# AegisRail
 
 **Privacy-preserving AML corridor attestation & ISO 20022 compliance simulator**
 
@@ -40,7 +40,7 @@ flowchart LR
     N2 -->|"sig₂"| N3
     N3 -->|"sig₃"| N4
     N4 -->|"sig₄ ✓"| N5
-    N4 -.->|"Tamper detected<br/>SIGNATURE_MISMATCH_BLOCKED"| X["⛔ Halted"]
+    N4 -.->|"Tamper detected<br/>SIGNATURE_MISMATCH_BLOCKED"| X["Halted"]
 
     style N1 fill:#E1EEF7,stroke:#2F6390,color:#24363D
     style N2 fill:#E0EBDD,stroke:#38604A,color:#24363D
@@ -69,7 +69,7 @@ flowchart LR
 <tr>
 <td width="50%" valign="top">
 
-### 🔒 Privacy-Preserving Dual View
+### Privacy-Preserving Dual View
 Toggle between **Originating Bank** and **Correspondent Bank**:
 - **Masked:** Debtor/Creditor names, IBANs, and remittance text
 - **Preserved:** Amount, currency, purpose code, and hop signatures for routing & compliance
@@ -77,7 +77,7 @@ Toggle between **Originating Bank** and **Correspondent Bank**:
 </td>
 <td width="50%" valign="top">
 
-### 📜 ISO 20022 Live Validator
+### ISO 20022 Live Validator
 Real-time checks against `pain.001.001.09`:
 - ISO 13616 **mod-97** IBAN verification (`DbtrAcct` & `CdtrAcct`)
 - Allowed purpose codes (`SUPP`, `SERV`, `LOAN`, `GDDS`, `HLRP`)
@@ -88,7 +88,7 @@ Real-time checks against `pain.001.001.09`:
 <tr>
 <td width="50%" valign="top">
 
-### 🔍 Fuzzy Screening & Calibration
+### Fuzzy Screening & Calibration
 - **Levenshtein similarity** scoring against watchlist entries
 - Live **match threshold** slider (`60%`–`97%`)
 - Configurable **LCTR** (`$1k`–`$50k`) & **velocity cap** (`3`–`30 txns/hr`)
@@ -96,7 +96,7 @@ Real-time checks against `pain.001.001.09`:
 </td>
 <td width="50%" valign="top">
 
-### 📊 ROI Calculator & Audit Export
+### ROI Calculator & Audit Export
 - Compares legacy false-positive analyst costs vs. AegisRail
 - Live **SVG corridor network graph**
 - One-click **JSON audit trail** copy & `.json` download
