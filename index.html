@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AegisRail — AML Corridor Prototype</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#F4EFE3;          /* warm beige paper */
+    --bg2:#EDE4CF;
+    --panel:#FFFDF6;       /* warm white cards */
+    --panel2:#F9F3E6;
+    --line:#DCD0B8;
+    --line2:#C4B494;
+    --ink:#24363D;         /* deep slate ink */
+    --txt:#24363D;
+    --mut:#7D7668;         /* warm taupe */
+    --sky:#A9CFE8;         /* light blue fill */
+    --sky-mid:#6FA3CC;
+    --sky-deep:#2F6390;    /* accessible blue for text/actions */
+    --sky-wash:#E1EEF7;
+    --sage:#6E9B7A;
+    --sage-deep:#38604A;
+    --sage-wash:#E0EBDD;
+    --gold:#B9975B;
+    --amber:#9A6B1E;
+    --amber-wash:#F7EBCE;
+    --clay:#B0533A;        /* muted terracotta-red, blocked only */
+    --clay-deep:#7C2D1E;
+    --clay-wash:#F8E2D8;
+    --shadow:0 1px 3px rgba(96,78,46,.08),0 10px 26px rgba(96,78,46,.06);
+  }
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+  header{display:flex;align-items:center;gap:14px;padding:18px 24px 14px;background:var(--panel);border-bottom:4px double var(--sky-deep)}
+  .shield{width:42px;height:42px;border-radius:12px;background:var(--sky-deep);display:grid;place-items:center;font-size:21px;box-shadow:var(--shadow)}
+  header h1{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;font-size:27px;font-weight:700;margin:0;letter-spacing:.2px;color:var(--ink)}
+  header p{margin:2px 0 0;color:var(--mut);font-size:12.5px}
+  .badge{margin-left:auto;font-size:11px;padding:7px 12px;border:1px solid var(--sky);background:var(--sky-wash);border-radius:999px;color:var(--sky-deep);white-space:nowrap}
+  .badge b{color:var(--sage-deep)}
+  main{padding:18px 24px 32px;max-width:1280px;margin:0 auto}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow)}
+  select,input[type=number],input[type=text]{background:#FFFEF9;color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:9px 10px;font-size:13px}
+  select:focus,input:focus,button:focus-visible,.switch:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
+  button{border:1px solid var(--line2);border-radius:9px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;background:var(--panel2);color:var(--ink)}
+  button:hover{background:#F1E8D2} button:disabled{opacity:.45;cursor:not-allowed}
+  .primary{background:var(--sky-deep);border-color:var(--sky-deep);color:#fff}
+  .primary:hover{background:#245176}
+  .danger{background:var(--clay-wash);border-color:#D9A48F;color:var(--clay-deep)}
+  .danger:hover{background:#F3D3C2}
+  .danger.armed{background:var(--clay);border-color:var(--clay);color:#fff}
+  .switchWrap{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:12px;color:var(--mut)}
+  .switch{position:relative;width:48px;height:26px;flex:none;background:#DCCFB2;border-radius:999px;cursor:pointer;border:1px solid var(--line2);transition:background .18s}
+  .switch:after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#FFFEF9;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .18s}
+  .switch.on{background:var(--sky-deep)} .switch.on:after{left:24px}
+  #alert{display:none;margin-top:12px;padding:13px 15px;border-radius:12px;border:1px solid;font-weight:700;font-size:13.5px}
+  #alert.warn{display:block;background:var(--amber-wash);border-color:var(--gold);color:#6E4E12}
+  #alert.block{display:block;background:var(--clay-wash);border-color:var(--clay);color:var(--clay-deep)}
+  .corridor{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+  @media(max-width:1000px){.corridor{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.corridor{grid-template-columns:1fr}}
+  .node{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--line);border-radius:14px;padding:13px;box-shadow:var(--shadow)}
+  .node .hop{font-size:11px;color:var(--mut)}
+  .node h3{font-family:Georgia,"Palatino Linotype",serif;margin:5px 0 2px;font-size:15.5px;color:var(--ink)}
+  .node .city{color:var(--mut);font-size:12px}
+  .node .bic{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;color:var(--sky-deep);margin-top:7px}
+  .node .sig{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;color:var(--mut);word-break:break-all;margin-top:6px;min-height:26px}
+  .pill{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
+  .node.active{border-color:var(--sky-mid);border-top-color:var(--sky-deep);background:var(--sky-wash)} .node.active .pill{background:var(--sky-deep);border-color:var(--sky-deep);color:#fff}
+  .node.done{border-color:var(--sage);border-top-color:var(--sage-deep)} .node.done .pill{background:var(--sage-wash);border-color:var(--sage);color:var(--sage-deep)}
+  .node.blocked{border-color:var(--clay);border-top-color:var(--clay);background:var(--clay-wash)} .node.blocked .pill{background:var(--clay);border-color:var(--clay);color:#fff}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  @media(max-width:1000px){.grid2,.grid3{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+  .card h2{font-family:Georgia,"Palatino Linotype",serif;font-size:16.5px;margin:0 0 4px;color:var(--ink)}
+  .card .sub{color:var(--mut);font-size:12px;margin-bottom:11px}
+  .kv{display:grid;grid-template-columns:130px 1fr;gap:8px 10px;font-size:13px;margin:0}
+  .kv dt{color:var(--mut)} .kv dd{margin:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;word-break:break-all;color:var(--ink)}
+  .hiddenPii{color:var(--amber);font-weight:600}
+  #audit{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;line-height:1.7;height:238px;overflow:auto;background:#F7F2E3;border:1px solid var(--line);border-radius:10px;padding:11px;white-space:pre-wrap;color:#3D4A42}
+  .ok{color:var(--sage-deep)} .bad{color:var(--clay-deep)} .warnT{color:var(--amber)} .dim{color:var(--mut)}
+  .rule{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;padding:7px 0;border-bottom:1px solid #EDE3CC}
+  .rule:last-child{border:0}.dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none;background:var(--sage)}
+  .dot.fail{background:var(--clay)} .dot.warn{background:var(--gold)}
+  .rule small{display:block;color:var(--mut);margin-top:1px}
+  .scorebar{height:8px;background:#E9DFC6;border-radius:99px;overflow:hidden;margin:4px 0 9px}
+  .scorebar i{display:block;height:100%;background:var(--sky-mid)}
+  input[type=range]{width:100%;accent-color:var(--sky-deep)}
+  label.f{font-size:12px;color:var(--mut);display:block;margin:11px 0 5px}
+  .big{font-family:Georgia,serif;font-size:25px;font-weight:700;color:var(--sky-deep)}
+  #exportBox{width:100%;height:120px;background:#F7F2E3;color:#33536B;border:1px solid var(--line);border-radius:10px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10.5px;padding:9px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+  #err{display:none;background:var(--clay);color:#fff;padding:10px 14px;font-size:12px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="err"></div>
+<header>
+  <div class="shield">🛡️</div>
+  <div><h1>Aegis<span>Rail</span></h1><p>AML corridor attestation · ISO 20022 · privacy-preserving screening — prototype</p></div>
+  <div class="badge" id="netBadge">● <b>SELF-CONTAINED</b> · no CDN · works offline</div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <select id="scenario" aria-label="Scenario">
+      <option value="clean">Scenario 1 — Clean payment</option>
+      <option value="tamper">Scenario 2 — Tamper attack (Node 4)</option>
+      <option value="sanction">Scenario 3 — Sanctioned-name lookalike</option>
+      <option value="structuring">Scenario 4 — Structuring pattern</option>
+    </select>
+    <button class="primary" id="runBtn">▶ Run Scenario</button>
+    <button class="danger" id="tamperBtn">⚠ Simulate Tamper</button>
+    <button id="resetBtn">Reset</button>
+    <div class="switchWrap"><span>Correspondent view<br><small>(PII hidden)</small></span><div class="switch" id="privacySwitch" role="switch" aria-checked="false" tabindex="0"></div><span id="viewLabel"><b style="color:var(--sky-deep)">Originating Bank</b></span></div>
+  </div>
+
+  <div id="alert" role="alert"></div>
+
+  <div class="corridor" id="corridor"></div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Payment payload <span class="dim" id="payloadTag">· pain.001.001.09</span></h2>
+      <div class="sub" id="payloadSub">Full data at the originating bank. Toggle privacy to see the correspondent view.</div>
+      <dl class="kv" id="payloadKv"></dl>
+    </section>
+    <section class="card">
+      <h2>Audit trail</h2>
+      <div class="sub">Hash-chained attestations per hop. Every hop re-signs the payload it received.</div>
+      <div id="audit">Idle. Press “Run Scenario”.</div>
+      <div class="row"><button id="exportBtn">⬇ Export audit (.json)</button><button id="copyBtn">Copy JSON</button></div>
+    </section>
+  </div>
+
+  <div class="grid3">
+    <section class="card">
+      <h2>ISO 20022 validator</h2><div class="sub">Live checks against the current payload.</div>
+      <div id="isoRules"></div>
+    </section>
+
+    <section class="card">
+      <h2>Fuzzy screening engine</h2><div class="sub">Levenshtein similarity vs. watchlist. Calibration slider changes the verdict live.</div>
+      <label class="f">Name to screen</label>
+      <div style="display:flex;gap:8px"><input type="text" id="screenName" value="Arjun Mehta" style="flex:1"><button id="screenBtn">Screen</button></div>
+      <label class="f">Match threshold: <b id="thrVal">82%</b></label>
+      <input type="range" id="threshold" min="60" max="97" value="82">
+      <div id="screenOut" style="margin-top:8px;font-size:13px"></div>
+    </section>
+
+    <section class="card">
+      <h2>Calibration</h2><div class="sub">Operational thresholds used by screening + ISO checks above.</div>
+      <label class="f">Large-transaction report at (USD): <b id="ltrVal">10,000</b></label>
+      <input type="range" id="ltr" min="1000" max="50000" step="1000" value="10000">
+      <label class="f">Velocity window — max txns / hour</label>
+      <input type="range" id="velocity" min="3" max="30" value="10"><span class="dim" id="velVal" style="font-size:12px">10 / hour</span>
+      <div id="calibOut" style="font-size:12.5px;margin-top:10px;line-height:1.7"></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>ROI calculator</h2><div class="sub">Legacy false positives vs. AegisRail attested corridor.</div>
+      <label class="f">Transactions / month</label><input type="number" id="roiVol" value="40000" style="width:100%">
+      <label class="f">Analyst cost per false positive (USD)</label><input type="number" id="roiCost" value="38" style="width:100%">
+      <label class="f">False-positive rate — legacy (%)</label><input type="number" id="roiLegacy" value="6.5" step="0.1" style="width:100%">
+      <label class="f">False-positive rate — AegisRail (%)</label><input type="number" id="roiNew" value="1.8" step="0.1" style="width:100%">
+      <div style="margin-top:12px;font-size:13px;line-height:1.8" id="roiOut"></div>
+    </section>
+
+    <section class="card">
+      <h2>Corridor network graph</h2><div class="sub">Live state mirrors the simulator above (SVG, no libraries).</div>
+      <svg id="graph" viewBox="0 0 560 180" width="100%" height="180" role="img" aria-label="Corridor network graph"></svg>
+      <div style="font-size:12px;color:var(--mut)">Sage = attested · Light blue = in flight · Terracotta = blocked at verification. Watchlist node fills in for Scenario 3.</div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <h2>Audit export preview</h2><div class="sub">The same JSON the export button downloads.</div>
+    <textarea id="exportBox" readonly>{}</textarea>
+  </section>
+
+  <p style="color:var(--mut);font-size:12px;margin-top:16px">Demo note: signatures use a local hash chain (FNV-style, for readability in a prototype). Production AegisRail would use Ed25519 / WebCrypto <code>crypto.subtle.sign</code> per hop. Amounts, names and BICs here are synthetic.</p>
+</main>
+
+<script>
+"use strict";
+window.addEventListener("error",function(e){var d=document.getElementById("err");d.style.display="block";d.textContent="Error: "+e.message;});
+
+var NODES=[
+ {name:"Originating Bank",city:"Mumbai, IN",bic:"AEGIMUMBXXX"},
+ {name:"Correspondent 1",city:"Dubai, AE",bic:"AEGIDXBXXX"},
+ {name:"Correspondent 2",city:"London, GB",bic:"AEGIGB2LXXX"},
+ {name:"Correspondent 3",city:"Frankfurt, DE",bic:"AEGIDEFFXXX"},
+ {name:"Beneficiary Bank",city:"New York, US",bic:"AEGIUS33XXX"}
+];
+var WATCHLIST=["Viktor Petrov","Viktar Petrau","Ahmad Khalil","Ahmed Khalil","Maria Santos","Chen Wei","Ivan Smirnov","Fatima Al-Rashid"];
+var SCENARIOS={
+ clean:{debtor:"Arjun Mehta",debtorAcct:"IN29HDFC00012345678901",creditor:"Sarah Mitchell",creditorAcct:"GB29NWBK60161331926819",amount:12500,currency:"USD",purpose:"Trade payment for software services",purposeCode:"SUPP"},
+ tamper:{debtor:"Arjun Mehta",debtorAcct:"IN29HDFC00012345678901",creditor:"Sarah Mitchell",creditorAcct:"GB29NWBK60161331926819",amount:12500,currency:"USD",purpose:"Trade payment for software services",purposeCode:"SUPP"},
+ sanction:{debtor:"Viktar Petrau",debtorAcct:"DE89370400440532013000",creditor:"Maria Santos",creditorAcct:"ES9121000418450200051332",amount:9800,currency:"EUR",purpose:"Consultancy fees",purposeCode:"SERV"},
+ structuring:{debtor:"Arjun Mehta",debtorAcct:"IN29HDFC00012345678901",creditor:"Sarah Mitchell",creditorAcct:"GB29NWBK60161331926819",amount:9950,currency:"USD",purpose:"Loan repayment",purposeCode:"LOAN"}
+};
+var state={payload:null,privacy:false,tampered:false,timer:null,running:false,audit:[],nodeState:[],sigs:[]};
+
+function $(id){return document.getElementById(id)}
+function hash(str){var h1=0x811c9dc5,h2=0x01000193,out="";for(var r=0;r<4;r++){for(var i=0;i<str.length;i++){h1^=str.charCodeAt(i);h1=Math.imul(h1,0x01000193)>>>0;h2=Math.imul(h2^str.charCodeAt(i),0x85ebca6b)>>>0;}out+=("0000000"+h1.toString(16)).slice(-8);}return out.slice(0,32);}
+function mask(s){if(!s)return "—";if(s.length<=4)return "••••";return "••••••••"+s.slice(-4);}
+function fmt(n){return n.toLocaleString("en-US");}
+function now(){return new Date().toISOString().slice(11,19);}
+function log(msg,cls){state.audit.push({t:now(),msg:msg});var a=$("audit");var div=document.createElement("div");if(cls)div.className=cls;div.textContent="["+now()+"] "+msg;a.appendChild(div);a.scrollTop=a.scrollHeight;updateExport();}
+function payloadStr(p){return [p.debtor,p.debtorAcct,p.creditor,p.creditorAcct,p.amount,p.currency,p.purpose,p.purposeCode].join("|");}
+
+function renderCorridor(){
+  var c=$("corridor");c.innerHTML="";
+  NODES.forEach(function(n,i){
+    var d=document.createElement("div");d.className="node "+(state.nodeState[i]||"");d.id="node"+i;
+    d.innerHTML='<div class="hop">Hop '+(i+1)+' of 5</div><h3>'+n.name+'</h3><div class="city">'+n.city+'</div><div class="bic">'+n.bic+'</div><div class="sig">'+(state.sigs[i]?("sig "+state.sigs[i].slice(0,24)+"…"):"sig —")+'</div><span class="pill">'+({active:"VERIFYING…",done:"✓ ATTESTED",blocked:"✕ BLOCKED",queued:"QUEUED"}[state.nodeState[i]||"queued"])+'</span>';
+    c.appendChild(d);
+  });
+  drawGraph();
+}
+function renderPayload(){
+  var p=state.payload,h=state.privacy;
+  function v(full){return h?'<span class="hiddenPii">'+mask(full)+'</span>':full;}
+  $("payloadKv").innerHTML=
+   "<dt>Debtor</dt><dd>"+v(p.debtor)+'</dd>'+
+   "<dt>Debtor IBAN</dt><dd>"+v(p.debtorAcct)+'</dd>'+
+   "<dt>Creditor</dt><dd>"+v(p.creditor)+'</dd>'+
+   "<dt>Creditor IBAN</dt><dd>"+v(p.creditorAcct)+'</dd>'+
+   "<dt>Amount</dt><dd>"+fmt(p.amount)+" "+p.currency+"</dd>"+
+   "<dt>Purpose</dt><dd>"+v(p.purpose)+"</dd>"+
+   "<dt>Purpose code</dt><dd>"+p.purposeCode+"</dd>"+
+   "<dt>Payload hash</dt><dd>"+hash(payloadStr(p)).slice(0,24)+"…</dd>";
+  $("payloadSub").textContent=h?"Correspondent view: names, accounts and remittance text are tokenised. Amount, currency, purpose code and signatures remain visible for routing & compliance checks.":"Full data at the originating bank. Toggle privacy to see the correspondent view.";
+  $("viewLabel").innerHTML=h?'<b style="color:var(--amber)">Correspondent Bank</b>':'<b style="color:var(--sky-deep)">Originating Bank</b>';
+}
+function ibanOk(iban){
+  var s=iban.replace(/\s/g,""),rearr=s.slice(4)+s.slice(0,4),num="";
+  for(var i=0;i<rearr.length;i++){var ch=rearr[i];num+=/[A-Z]/.test(ch)?(ch.charCodeAt(0)-55):ch;}
+  var rem=0;for(var j=0;j<num.length;j++){rem=(rem*10+(+num[j]))%97;}
+  return rem===1;
+}
+function renderIso(){
+  var p=state.payload,rules=[];
+  function r(ok,warn,label,detail){rules.push({cls:ok?"":(warn?"warn":"fail"),label:label,detail:detail,ok:ok||warn});}
+  r(ibanOk(p.debtorAcct),false,"DbtrAcct IBAN valid (ISO 13616 mod-97)",p.debtorAcct);
+  r(ibanOk(p.creditorAcct),false,"CdtrAcct IBAN valid (ISO 13616 mod-97)",p.creditorAcct);
+  r(p.amount>0,false,"Amt > 0 and currency present",fmt(p.amount)+" "+p.currency);
+  r(p.amount<1000000,true,"Amount within corridor limit (1,000,000)",p.amount>=1000000?"Exceeds limit — manual review":"Within limit");
+  r(["SUPP","SERV","LOAN","GDDS","HLRP"].indexOf(p.purposeCode)>=0,false,"Purpose code (CdtrPurpCd) in allowed set",p.purposeCode);
+  r(p.debtor.length>=2,false,"Dbtr name present (max 140 chars)",p.debtor);
+  r(p.purpose.length<=140,false,"RemittanceInfo ≤ 140 chars",p.purpose.length+" chars");
+  var ltr=+$("ltr").value;
+  r(p.amount<ltr,true,"Below large-transaction reporting threshold ("+fmt(ltr)+")",p.amount>=ltr?"LCTR filing required at this node":"No LCTR filing triggered");
+  $("isoRules").innerHTML=rules.map(function(x){return '<div class="rule"><span class="dot '+x.cls+'"></span><div>'+x.label+'<small>'+x.detail+"</small></div></div>";}).join("");
+  renderCalib();
+}
+function lev(a,b){a=a.toLowerCase();b=b.toLowerCase();var m=[],i,j;for(i=0;i<=b.length;i++)m[i]=[i];for(j=0;j<=a.length;j++)m[0][j]=j;for(i=1;i<=b.length;i++)for(j=1;j<=a.length;j++)m[i][j]=b[i-1]===a[j-1]?m[i-1][j-1]:Math.min(m[i-1][j],m[i][j-1],m[i-1][j-1])+1;return m[b.length][a.length];}
+function sim(a,b){var d=lev(a,b),mx=Math.max(a.length,b.length);return mx?Math.round((1-d/mx)*100):100;}
+function renderScreen(){
+  var name=$("screenName").value.trim()||state.payload.debtor,thr=+$("threshold").value;
+  $("thrVal").textContent=thr+"%";
+  var scored=WATCHLIST.map(function(w){return{name:w,score:sim(name,w)};}).sort(function(x,y){return y.score-x.score;}).slice(0,3);
+  var top=scored[0];
+  var verdict=top.score>=thr?'<span class="bad"><b>⛔ MATCH — hold for analyst review</b></span>':(top.score>=thr-9?'<span class="warnT"><b>⚠ Near match — enhanced monitoring</b></span>':'<span class="ok"><b>✓ Clear</b></span>');
+  $("screenOut").innerHTML="<div style='margin-bottom:6px'>"+verdict+"</div>"+scored.map(function(s){
+    var col=s.score>=thr?"background:var(--clay)":"background:var(--sky-mid)";
+    return "<div style='font-size:12.5px'>"+s.name+" — <b>"+s.score+"%</b></div><div class='scorebar'><i style='width:"+s.score+"%;"+col+"'></i></div>";
+  }).join("")+'<div class="dim" style="font-size:11px">Closest: '+top.name+' at '+top.score+'% vs threshold '+thr+'%</div>';
+  if(document.getElementById("scenario").value==="sanction")drawGraph();
+}
+function renderCalib(){
+  var p=state.payload,ltr=+$("ltr").value,vel=+$("velocity").value;
+  $("ltrVal").textContent=fmt(ltr);$("velVal").textContent=vel+" / hour";
+  $("calibOut").innerHTML="This corridor payment: <b>"+fmt(p.amount)+" "+p.currency+"</b><br>"+
+   (p.amount>=ltr?'<span class="warnT">▲ Triggers large-transaction report</span>':'<span class="ok">● Below LCTR threshold</span>')+"<br>"+
+   '<span class="dim">Velocity cap: '+vel+' txns/hour per debtor (structuring guard)</span>';
+}
+function renderRoi(){
+  var vol=+$("roiVol").value||0,cost=+$("roiCost").value||0,leg=+$("roiLegacy").value||0,nw=+$("roiNew").value||0;
+  var before=vol*leg/100*cost,after=vol*nw/100*cost,saved=before-after;
+  $("roiOut").innerHTML="Legacy FP cost / month: <b>$"+fmt(Math.round(before))+"</b><br>AegisRail FP cost / month: <b>$"+fmt(Math.round(after))+"</b><br>False positives avoided: <b>"+fmt(Math.max(0,Math.round(vol*(leg-nw)/100)))+"</b><br><span class='big'>$"+fmt(Math.round(saved))+"</span> <span class='dim'>saved / month · $"+fmt(Math.round(saved*12))+" / year</span>";
+}
+function drawGraph(){
+  var svg=$("graph"),x=[50,170,290,410,510],labels=["Mumbai","Dubai","London","Frankfurt","New York"],out="";
+  for(var i=0;i<4;i++){var st=state.nodeState[i+1]||state.nodeState[i];var col=st==="blocked"?"#B0533A":(st==="done"?"#6E9B7A":(st==="active"?"#6FA3CC":"#C9B992"));out+='<line x1="'+(x[i]+22)+'" y1="95" x2="'+(x[i+1]-22)+'" y2="95" stroke="'+col+'" stroke-width="3"/>' ;}
+  out+='<line x1="290" y1="75" x2="280" y2="30" stroke="#C9B992" stroke-width="2" stroke-dasharray="4 3"/><circle cx="280" cy="24" r="10" fill="'+(document.getElementById("scenario").value==="sanction"?"#B0533A":"#F9F3E6")+'" stroke="#7D7668"/><text x="280" y="12" fill="#7D7668" font-size="10" text-anchor="middle">Watchlist</text>';
+  x.forEach(function(cx,i){var s=state.nodeState[i];var fill=s==="done"?"#38604A":s==="blocked"?"#B0533A":s==="active"?"#6FA3CC":"#E3D8BC";var tc=(s==="done"||s==="blocked"||s==="active")?"#ffffff":"#7D7668";out+='<circle cx="'+cx+'" cy="95" r="22" fill="'+fill+'" stroke="#B9A87F" stroke-width="1.5"/><text x="'+cx+'" y="90" fill="'+tc+'" font-size="10" font-weight="bold" text-anchor="middle">H'+(i+1)+'</text><text x="'+cx+'" y="103" fill="'+tc+'" font-size="8" text-anchor="middle">'+(s==="done"?"✓":s==="blocked"?"✕":s==="active"?"…":"")+'</text><text x="'+cx+'" y="138" fill="#24363D" font-size="11" text-anchor="middle">'+labels[i]+'</text><text x="'+cx+'" y="152" fill="#7D7668" font-size="9" text-anchor="middle">'+NODES[i].bic.slice(0,8)+"</text>";});
+  svg.innerHTML=out;
+}
+function updateExport(){
+  var data={corridor:"AegisRail prototype",exportedAt:new Date().toISOString(),scenario:$("scenario").value,view:state.privacy?"correspondent (PII hidden)":"originating (full)",payload:state.payload,audit:state.audit,signatures:state.sigs};
+  $("exportBox").value=JSON.stringify(data,null,2);
+}
+function setAlert(kind,text){var a=$("alert");a.className=kind;a.textContent=text;a.style.display=text?"":"none";if(kind)a.style.display="block";}
+function reset(){
+  if(state.timer)clearInterval(state.timer);
+  state.running=false;state.audit=[];state.sigs=[];state.nodeState=NODES.map(function(){return "queued";});
+  var sc=$("scenario").value;
+  state.payload=JSON.parse(JSON.stringify(SCENARIOS[sc]));
+  if(sc==="tamper"&&state.tampered){/* tamper applied mid-run */}
+  $("audit").innerHTML="";$("runBtn").disabled=false;$("tamperBtn").classList.remove("armed");$("tamperBtn").textContent="⚠ Simulate Tamper";
+  setAlert("","");
+  $("screenName").value=state.payload.debtor;
+  renderCorridor();renderPayload();renderIso();renderScreen();updateExport();
+  log("Loaded scenario: "+sc+" · amount "+fmt(state.payload.amount)+" "+state.payload.currency);
+}
+function run(){
+  if(state.running)return;
+  reset();state.running=true;$("runBtn").disabled=true;
+  var tamperArmed=($("scenario").value==="tamper")||state.tampered;
+  var tamperedPayload=JSON.parse(JSON.stringify(state.payload));tamperedPayload.amount=state.payload.amount+5000;
+  var prev="GENESIS",i=0;
+  log("Run started — "+state.payload.debtor+" → "+state.payload.creditor+", "+fmt(state.payload.amount)+" "+state.payload.currency);
+  state.timer=setInterval(function(){
+    if(i>=NODES.length){clearInterval(state.timer);state.running=false;$("runBtn").disabled=false;
+      if($("scenario").value==="structuring") {setAlert("warn","⚠ STRUCTURING WATCH: amount just below the "+fmt(+$("ltr").value)+" reporting threshold — flagged for velocity review, corridor not blocked.");log("Structuring watch raised (below-threshold pattern).","warnT");}
+      else if($("scenario").value==="sanction"){setAlert("warn","⚠ SCREENING HOLD: fuzzy match above threshold — analyst review required before release at beneficiary.");log("Sanction screening hold applied.","warnT");}
+      else {log("Corridor complete — beneficiary credited. ✓","ok");}
+      updateExport();return;}
+    state.nodeState[i]="active";renderCorridor();
+    var incoming=(tamperArmed&&i>=3)?tamperedPayload:state.payload;
+    var expected=hash(prev+"|"+payloadStr(state.payload)+"|"+NODES[i].bic);
+    var actual=hash(prev+"|"+payloadStr(incoming)+"|"+NODES[i].bic);
+    setTimeout(function(){
+      if(tamperArmed&&i===3){
+        state.nodeState[i]="blocked";state.sigs[i]=actual;renderCorridor();renderPayload();
+        clearInterval(state.timer);state.running=false;$("runBtn").disabled=false;
+        setAlert("block","⛔ SIGNATURE_MISMATCH_BLOCKED at Node 4 ("+NODES[3].name+", "+NODES[3].city+"): payload amount changed in transit "+fmt(state.payload.amount)+" → "+fmt(tamperedPayload.amount)+". Corridor halted, funds not credited.");
+        log("Node 4 verification FAILED — expected "+expected.slice(0,12)+"… got "+actual.slice(0,12)+"…","bad");
+        log("SIGNATURE_MISMATCH_BLOCKED — corridor halted.","bad");
+        state.payload.amount=tamperedPayload.amount;renderPayload();renderIso();updateExport();
+        return;
+      }
+      state.sigs[i]=actual;prev=actual;state.nodeState[i]="done";renderCorridor();
+      log("Hop "+(i+1)+" "+NODES[i].name+" attested · sig "+actual.slice(0,12)+"…","ok");
+      i++;
+      if(i< NODES.length){state.nodeState[i]="active";}
+    },450);
+  },950);
+}
+$("runBtn").onclick=run;
+$("resetBtn").onclick=function(){state.tampered=false;reset();};
+$("scenario").onchange=function(){state.tampered=false;reset();};
+$("tamperBtn").onclick=function(){
+  state.tampered=!state.tampered;
+  this.classList.toggle("armed",state.tampered);
+  this.textContent=state.tampered?"⚠ Tamper ARMED — will strike at Node 4":"⚠ Simulate Tamper";
+  log(state.tampered?"Tamper armed: payload amount will be altered after Hop 3.":"Tamper disarmed.","warnT");
+};
+function togglePrivacy(){
+  state.privacy=!state.privacy;
+  $("privacySwitch").classList.toggle("on",state.privacy);
+  $("privacySwitch").setAttribute("aria-checked",state.privacy);
+  renderPayload();
+  log("View switched to "+(state.privacy?"Correspondent (PII hidden)":"Originating (full data)")+".");
+}
+$("privacySwitch").onclick=togglePrivacy;
+$("privacySwitch").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();togglePrivacy();}};
+$("screenBtn").onclick=renderScreen;
+$("screenName").onkeydown=function(e){if(e.key==="Enter")renderScreen();};
+$("threshold").oninput=renderScreen;
+$("ltr").oninput=renderIso;
+$("velocity").oninput=renderCalib;
+["roiVol","roiCost","roiLegacy","roiNew"].forEach(function(id){$(id).oninput=renderRoi;});
+$("exportBtn").onclick=function(){
+  updateExport();
+  try{var blob=new Blob([$("exportBox").value],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="aegisrail-audit.json";document.body.appendChild(a);a.click();a.remove();}catch(e){}
+  log("Audit export generated (see preview below if download is blocked).");
+};
+$("copyBtn").onclick=function(){updateExport();try{navigator.clipboard.writeText($("exportBox").value);}catch(e){}$("exportBox").select();try{document.execCommand("copy");}catch(e){}log("Audit JSON copied to clipboard.");};
+
+reset();renderRoi();
+// Small auto-nudge so first paint already shows life in screenshots:
+log("Prototype ready — signatures are computed locally per hop.");
+</script>
+</body>
+</html>
